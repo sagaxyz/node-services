@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: blockscout-stats
+  namespace: "{{ blockscout_namespace }}"
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: blockscout-stats
+  template:
+    metadata:
+      labels:
+        app: blockscout-stats
+    spec:
+      containers:
+        - name: blockscout-stats
+          image: {{ blockscout_stats_image }}
+          ports:
+            - containerPort: 8051
+          env:
+            - name: STATS__SERVER__HTTP__ENABLED
+              value: "true"
+            - name: STATS__SERVER__HTTP__ADDR
+              value: "0.0.0.0:8051"
+            - name: STATS__SERVER__HTTP__MAX_BODY_SIZE
+              value: "2097152"
+            - name: STATS__DEFAULT_SCHEDULE
+              value: "0 0 1 * * * *"
+            - name: STATS__TRACING__ENABLED
+              value: "true"
+            - name: STATS__TRACING__FORMAT
+              value: "default"
+            - name: STATS__CREATE_DATABASE
+              value: "true"
+            - name: STATS__RUN_MIGRATIONS
+              value: "true"
+            - name: STATS__METRICS__ENABLED
+              value: "false"
+            - name: STATS__METRICS__ADDR
+              value: "0.0.0.0:6060"
+            - name: STATS__METRICS__ROUTE
+              value: "/metrics"
+            - name: STATS__BLOCKSCOUT_API_URL
+              value: "http://blockscout-backend:4000"
+            - name: STATS__DB_URL
+              value: "{{ blockscout_stats_database_url }}"
+            - name: STATS__BLOCKSCOUT_DB_URL
+              value: "{{ blockscout_database_url }}"
+          resources:
+            requests:
+              memory: "{{ blockscout_stats_requests_memory }}"
+              cpu: "{{ blockscout_stats_requests_cpu }}"
+            limits:
+              memory: "{{ blockscout_stats_limits_memory }}"
+              cpu: "{{ blockscout_stats_limits_cpu }}"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: blockscout-stats
+  namespace: "{{ blockscout_namespace }}"
+  labels:
+    app: blockscout-stats
+spec:
+  type: ClusterIP
+  selector:
+    app: blockscout-stats
+  ports:
+    - targetPort: 8051
+      port: 8051
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-blockscout-stats
+  namespace: "{{ blockscout_namespace }}"
+  annotations:
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      add_header Access-Control-Allow-Origin *;
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: "{{ blockscout_stats_host }}"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: blockscout-stats
+                port:
+                  number: 8051

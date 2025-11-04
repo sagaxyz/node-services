@@ -1,0 +1,25 @@
+pg_cluster_name: postgres
+pg_version: "17"
+pg_enable_superuser_access: true
+pg_superuser_secret: postgres-superuser
+pg_postgres_user: postgres
+
+pg_storage_size: 300Gi
+pg_storage_class: ebs-sc
+
+pg_enable_pod_monitor: true
+
+pg_postgresql_parameters:
+  max_connections: 500
+  wal_level: logical
+  hot_standby_feedback: on
+  wal_keep_size: 2GB
+  shared_buffers: 4GB
+  work_mem: 16MB
+  effective_cache_size: 8GB
+  max_wal_senders: 10
+
+pg_s3_backup_enabled: false
+pg_s3_backup_bucket: ""
+pg_s3_backup_endpoint: https://s3.amazonaws.com
+pg_s3_secret_name: aws-creds

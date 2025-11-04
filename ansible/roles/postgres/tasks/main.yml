@@ -1,0 +1,79 @@
+
+- name: Add CloudNativePG Helm repo
+  kubernetes.core.helm_repository:
+    name: cnpg
+    repo_url: https://cloudnative-pg.github.io/charts
+    kubeconfig: "{{ kubeconfig_file }}"
+  tags: [install_cnpg_operator]
+
+- name: Install or upgrade CloudNativePG operator
+  kubernetes.core.helm:
+    name: cnpg
+    chart_ref: cnpg/cloudnative-pg
+    release_namespace: cnpg-system
+    create_namespace: true
+    kubeconfig: "{{ kubeconfig_file }}"
+    state: present
+  tags: [install_cnpg_operator]
+
+- name: Ensure target namespace exists
+  kubernetes.core.k8s:
+    api_version: v1
+    kind: Namespace
+    name: "{{ pg_namespace }}"
+    kubeconfig: "{{ kubeconfig_file }}"
+    state: present
+
+- name: Create superuser secret
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: postgres-superuser
+        namespace: "{{ pg_namespace }}"
+      stringData:
+        username: postgres
+        password: "{{ pg_postgres_password }}"
+
+- name: Create AWS credentials secret (if S3 backup enabled)
+  when: pg_s3_backup_enabled | bool
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    definition:
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: aws-creds
+        namespace: "{{ pg_namespace }}"
+      stringData:
+        accesskey: "{{ pg_s3_access_key }}"
+        secretkey: "{{ pg_s3_secret_key }}"
+
+- name: Load vars dynamically
+  ansible.builtin.include_vars:
+    file: defaults/{{ pg_type }}.yml
+  tags: [display_pg_connection_info]
+
+- name: Apply CloudNativePG cluster CR
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "cnpg-cluster.yml.j2"
+
+- name: Display connection information
+  ansible.builtin.debug:
+    msg: |
+      ✅ CloudNativePG cluster deployed successfully!
+
+      Namespace: {{ pg_namespace }}
+      Cluster: {{ pg_cluster_name }}
+
+      Writer (primary): postgres://{{ pg_postgres_user }}:{{ pg_postgres_password }}@{{ pg_cluster_name }}-rw.{{ pg_namespace }}.svc.cluster.local:5432/<pg_database_name>
+      Reader (replicas): postgres://{{ pg_postgres_user }}:{{ pg_postgres_password }}@{{ pg_cluster_name }}-ro.{{ pg_namespace }}.svc.cluster.local:5432/<pg_database_name>
+
+      Tip: Run 'kubectl -n {{ pg_namespace }} get pods' to see cluster status.
+  tags: [display_pg_connection_info]

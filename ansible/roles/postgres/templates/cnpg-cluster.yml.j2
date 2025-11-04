@@ -1,0 +1,63 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ pg_cluster_name }}
+  namespace: {{ pg_namespace }}
+spec:
+  instances: {{ pg_instances }}
+  imageName: ghcr.io/cloudnative-pg/postgresql:{{ pg_version }}
+  enableSuperuserAccess: {{ pg_enable_superuser_access }}
+
+  bootstrap:
+    initdb:
+      secret:
+        name: {{ pg_superuser_secret }}
+
+  superuserSecret:
+    name: {{ pg_superuser_secret }}
+
+  storage:
+    size: {{ pg_storage_size }}
+    storageClass: {{ pg_storage_class }}
+
+  resources:
+    requests:
+      cpu: {{ pg_cpu_request }}
+      memory: {{ pg_mem_request }}
+    limits:
+      cpu: {{ pg_cpu_limit }}
+      memory: {{ pg_mem_limit }}
+
+  postgresql:
+    parameters:
+{% for key, value in pg_postgresql_parameters.items() %}
+      {{ key }}: "{{ value }}"
+{% endfor %}
+
+  monitoring:
+    enablePodMonitor: true
+
+{% if pg_s3_backup_enabled %}
+  backup:
+    barmanObjectStore:
+      destinationPath: s3://{{ pg_s3_backup_bucket }}/{{ pg_cluster_name }}
+      endpointURL: {{ pg_s3_backup_endpoint }}
+      s3Credentials:
+        accessKeyId:
+          name: {{ pg_s3_secret_name }}
+          key: accesskey
+        secretAccessKey:
+          name: {{ pg_s3_secret_name }}
+          key: secretkey
+{% endif %}
+
+{% if pg_pgbouncer_enabled %}
+  connectionPooler:
+    enabled: true
+    instances: {{ pg_pgbouncer_instances }}
+    pooler:
+      image: ghcr.io/cloudnative-pg/pgbouncer:{{ pg_pgbouncer_version }}
+      poolMode: {{ pg_pool_mode }}
+      maxClientConnections: {{ pg_max_client_conn }}
+      defaultPoolSize: {{ pg_default_pool_size }}
+{% endif %}

@@ -1,0 +1,8 @@
+pg_instances: 1
+
+pg_cpu_request: 500m
+pg_cpu_limit: 2
+pg_mem_request: 2Gi
+pg_mem_limit: 8Gi
+
+pg_pgbouncer_enabled: false

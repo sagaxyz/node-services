@@ -1,0 +1,34 @@
+- name: Deploy blockscout common resources
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "common.yml.j2"
+  tags: [blockscout_indexer, blockscout_backend, blockscout_frontend]
+
+- name: Deploy blockscout indexer deployment
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "indexer.yml.j2"
+  tags: [blockscout_indexer]
+
+- name: Deploy blockscout backend service
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "backend.yml.j2"
+  tags: [blockscout_backend]
+
+- name: Deploy blockscout frontend service
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "frontend.yml.j2"
+  tags: [blockscout_frontend]
+
+- name: Deploy blockscout stats deployment
+  kubernetes.core.k8s:
+    state: present
+    kubeconfig: "{{ kubeconfig_file }}"
+    template: "stats.yml.j2"
+  tags: [blockscout_stats]

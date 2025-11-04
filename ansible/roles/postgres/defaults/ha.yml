@@ -1,0 +1,13 @@
+pg_instances: 3
+
+pg_cpu_request: 500m
+pg_cpu_limit: 2
+pg_mem_request: 4Gi
+pg_mem_limit: 16Gi
+
+pg_pgbouncer_enabled: true
+pg_pgbouncer_instances: 2
+pg_pgbouncer_version: "1.23"
+pg_pool_mode: transaction
+pg_max_client_conn: 2000
+pg_default_pool_size: 50

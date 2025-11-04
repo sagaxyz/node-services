@@ -1,0 +1,14 @@
+---
+- name: Deploy Explorer stack for {{ blockscout_chain_id }}
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - "{{ playbook_dir }}/../group_vars/all.yml"
+
+  roles:
+    - role: postgres
+      tags: [postgres]
+    - role: blockscout
+      tags: [blockscout]

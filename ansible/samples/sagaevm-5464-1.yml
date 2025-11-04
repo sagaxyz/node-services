@@ -1,0 +1,32 @@
+# Kubernetes
+kubeconfig_file: "<kubeconfig_file>" # REPLACE: add kubeconfig file
+
+# Postgres
+pg_namespace: sagasrv-dex-v2
+pg_type: ha # REPLACE: set single for single postgres instance
+pg_postgres_password: <postgres_password> # REPLACE: add postgres password
+
+# Blockscout
+blockscout_namespace: "{{ pg_namespace }}" # REPLACE: change is running on a separate namespace
+blockscout_chain_id: sagaevm_5464-1
+blockscout_indexer_labels:
+  chainId: "{{ blockscout_chain_id }}-dex-v2"
+blockscout_database_url: "postgresql://postgres:{{ pg_postgres_password }}@postgres-rw:5432/blockscout-{{ blockscout_chain_id }}"
+blockscout_database_ro_url: "postgresql://postgres:{{ pg_postgres_password }}@postgres-ro:5432/blockscout-{{ blockscout_chain_id }}"
+blockscout_host: "sagaevm.sagaexplorer.io" # REPLACE: add explorer host (it will be used for ingress)
+blockscout_frontend_replicas: 2 # REPLACE: set number of replicas
+blockscout_backend_replicas: 2 # REPLACE: set number of replicas
+blockscout_is_testnet: false
+blockscout_json_rpc: "https://sagaevm.jsonrpc.sagarpc.io" # REPLACE: add your JSON-RPC URL
+blockscout_indexer_tx_actions_uniswap_v3_factory_contract: "0x454050C4c9190390981Ac4b8d5AFcd7aC65eEffa"
+blockscout_indexer_tx_actions_uniswap_v3_nft_position_manager_contract: "0xdD489C75be1039ec7d843A6aC2Fd658350B067Cf"
+blockscout_ethereum_jsonrpc_trace_url: "http://chainlet-fullnode-tracing.sagasrv-dex.svc.cluster.local:8545"
+blockscout_ethereum_jsonrpc_http_url: "http://chainlet-fullnode.sagasrv-dex.svc.cluster.local:8545"
+blockscout_ethereum_jsonrpc_ws_url: "ws://chainlet-fullnode.sagasrv-dex.svc.cluster.local:8546"
+blockscout_indexer_jsonrpc_fallback_trace_url: "http://chainlet-fullnode-tracing.sagasrv-dex.svc.cluster.local:8545"
+blockscout_backend_footer_chat_link: "https://discord.com/channels/950275843949736006"
+blockscout_backend_footer_github_link: "http://github.com/sagaxyz"
+blockscout_secret_key_base: <secret_key_base> # REPLACE: add secret key base
+blockscout_frontend_wallet_connect_project_id: <wallet_connect_project_id> # REPLACE: add wallet connect project id
+blockscout_frontend_network_currency_name: "gas" # REPLACE: add network currency name
+blockscout_frontend_network_currency_symbol: "gas" # REPLACE: add network currency symbol
