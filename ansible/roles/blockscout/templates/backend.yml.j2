@@ -61,6 +61,10 @@ spec:
               value: "{{ blockscout_backend_footer_github_link }}"
             - name: DISPLAY_TOKEN_ICONS
               value: "{{ blockscout_backend_display_token_icons }}"
+            - name: API_RATE_LIMIT
+              value: "{{ blockscout_backend_api_rate_limit }}"
+            - name: RE_CAPTCHA_BYPASS_TOKEN
+              value: "{{ blockscout_backend_captcha_bypass_token }}"
           resources:
             requests:
               cpu: "{{ blockscout_backend_requests_cpu }}"
