@@ -17,8 +17,8 @@ blockscout_is_testnet: "true"
 blockscout_ingress_class_name: "nginx"
 
 # Frontend
-blockscout_frontend_version: 2.3.5
-blockscout_frontend_image: "ghcr.io/blockscout/frontend:v{{ blockscout_frontend_version }}"
+blockscout_frontend_version: 2.4.1
+blockscout_frontend_image: "sagaxyz/blockscout-frontend:{{ blockscout_frontend_version }}"
 blockscout_frontend_replicas: 1
 blockscout_frontend_labels: {}
 blockscout_frontend_host: "{{ blockscout_host }}"
@@ -53,8 +53,8 @@ blockscout_frontend_network_currency_decimals: "18"
 blockscout_frontend_wallet_connect_project_id: ""
 
 # Backend
-blockscout_backend_version: 9.0.2
-blockscout_backend_image: "ghcr.io/blockscout/blockscout:{{ blockscout_backend_version }}"
+blockscout_backend_version: 9.2.2-rc.1
+blockscout_backend_image: "sagaxyz/blockscout:{{ blockscout_backend_version }}"
 blockscout_backend_replicas: 1
 blockscout_backend_labels: {}
 blockscout_backend_host: "api-{{ blockscout_host }}"
@@ -67,11 +67,12 @@ blockscout_backend_requests_cpu: "1"
 blockscout_backend_requests_memory: "4Gi"
 blockscout_backend_limits_cpu: "2"
 blockscout_backend_limits_memory: "8Gi"
-
+blockscout_backend_api_rate_limit: "100"
+blockscout_backend_captcha_bypass_token: ""
 
 # Indexer
 blockscout_indexer_version: "{{ blockscout_backend_version}}"
-blockscout_indexer_image: "ghcr.io/blockscout/blockscout:{{ blockscout_backend_version }}"
+blockscout_indexer_image: "sagaxyz/blockscout:{{ blockscout_backend_version }}"
 blockscout_indexer_labels: {}
 blockscout_indexer_requests_cpu: "2"
 blockscout_indexer_requests_memory: "12Gi"
